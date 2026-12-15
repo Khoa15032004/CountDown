@@ -155,13 +155,15 @@ resetButton.addEventListener("click", function () {
     inputTime = "000000";
     isTimeSet = false;
 
+
     hoursDisplay.textContent = "00";
     minutesDisplay.textContent = "00";
     secondsDisplay.textContent = "00";
+    updateTitle();
     warningShown = false;
     warningMessage.hidden = true;
     timerDisplay.classList.remove("danger");
-    updateTitle();
+    
 });
 
 clearButton.addEventListener("click", function () {
