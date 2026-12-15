@@ -34,6 +34,8 @@ const presetButtons = document.querySelectorAll(".preset");
 const addPresetButton = document.getElementById("addPreset");
 const customPresetList = document.getElementById("customPresetList");
 const presetCount = document.getElementById("presetCount");
+const presetsSection = document.querySelector(".presets");
+const customPresetsSection = document.querySelector(".custom-presets");
 
 const popup = document.getElementById("popup");
 const popupTitle = document.getElementById("popupTitle");
@@ -154,8 +156,9 @@ resetButton.addEventListener("click", function () {
 
     inputTime = "000000";
     isTimeSet = false;
-
-
+    presetButtons.forEach(function (item) {
+        item.classList.remove("selected");
+    });
     hoursDisplay.textContent = "00";
     minutesDisplay.textContent = "00";
     secondsDisplay.textContent = "00";
@@ -169,20 +172,28 @@ resetButton.addEventListener("click", function () {
 clearButton.addEventListener("click", function () {
     inputTime = "000000";
     resetButton.click();
+    
 });
 
 countdownSettings.hidden = true;
+presetsSection.hidden = true;
+customPresetsSection.hidden = true;
+
 
 stopwatchMode.addEventListener("click", function () {
     mode = "stopwatch";
     resetButton.click();
     countdownSettings.hidden = true;
+    presetsSection.hidden = true;
+    customPresetsSection.hidden = true;
 });
 
 countdownMode.addEventListener("click", function () {
     mode = "countdown";
     resetButton.click();
     countdownSettings.hidden = false;
+    presetsSection.hidden = false;
+    customPresetsSection.hidden = false;
 });
 
 setTimeButton.addEventListener("click", function () {
@@ -336,6 +347,11 @@ presetButtons.forEach(function (button) {
         }
 
         resetButton.click();
+        presetButtons.forEach(function (item) {
+            item.classList.remove("selected");
+        });
+
+        button.classList.add("selected");
 
         const totalMinutes = Number(button.dataset.minutes);
 

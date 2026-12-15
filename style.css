@@ -22,7 +22,7 @@ body {
     display: grid;
     place-items: center;
     font-family: Arial, Helvetica, sans-serif;
-    background: radial-gradient(ellipse at top, #4f83de, var(--bg) 65%);
+    background: radial-gradient(ellipse at top, #679fff, var(--bg) 65%);
     color: var(--text);
 }
 body > div:first-of-type, .stopwatch {
@@ -152,12 +152,55 @@ body:has(#countdownSettings:not([hidden])) #countdownMode {
 
 .presets {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 12px;
-    margin-top: 20px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 15px;
+    margin: 25px auto;
+    padding: 20px;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid #a8b8ce;
+    border-radius: 15px;
+}
+
+.presets h3 {
+    grid-column: 1 / -1;
+    text-align: center;
+    font-size: 22px;
+    font-weight: 600;
+    color: #334155;
+    margin: 0 0 15px;
+}
+
+.presets .preset {
     width: 100%;
-    padding: 12px;
+    height: 55px;
     margin: 0;
+    padding: 10px;
+    background: #f1f5f9;
+    color: #334155;
+    border: 1px solid #a8b8ce;
+    border-radius: 10px;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.presets .preset:hover {
+    background: #526f9c;
+    color: white;
+    border-color: #526f9c;
+    transform: translateY(-3px);
+    box-shadow: 0 5px 12px #33415530;
+}
+
+.presets .preset:active {
+    transform: scale(0.96);
+}
+
+.presets .preset.selected {
+    background: #39836b;
+    color: white;
+    border-color: #39836b;
 }
 
 #customPresetList {
@@ -310,4 +353,43 @@ body:has(#countdownSettings:not([hidden])) #countdownMode {
     padding: 15px 15px;
     letter-spacing: 1px;
     margin-inline:auto;
+}
+
+@media (max-width: 768px) {
+    .presets {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .presets {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+#countdownSettings[hidden],
+.presets[hidden],
+.custom-presets[hidden] {
+    display: none !important;
+}
+
+/* Mở rộng giao diện khi ở chế độ Stopwatch */
+body:has(#countdownSettings[hidden]) > div:first-of-type {
+    min-height: 90vh;
+    box-sizing: border-box;
+}
+
+/* Tăng kích thước màn hình đồng hồ */
+body:has(#countdownSettings[hidden]) #timer {
+    min-height: 50vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: clamp(48px, 12vw, 220px);
+}
+
+/* Tăng kích thước các nút điều khiển */
+body:has(#countdownSettings[hidden]) .control button {
+    height: 70px;
+    font-size: 22px;
 }
