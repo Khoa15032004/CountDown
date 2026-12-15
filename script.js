@@ -115,7 +115,7 @@ startButton.addEventListener("click", function () {
         }
 
         if (mode === "countdown" && remainingTime === 0) {
-
+            inputTime = "000000";
             clearInterval(interval);
             interval = null;
             isTimeSet = false;
@@ -301,11 +301,14 @@ document.addEventListener("keydown", function (event) {
 
         isTimeSet = false;
         warningShown = false;
-        warningMessage.hidden = true;
 
         hoursDisplay.textContent = inputTime.slice(0, 2);
         minutesDisplay.textContent = inputTime.slice(2, 4);
         secondsDisplay.textContent = inputTime.slice(4, 6);
+
+        if (warningMessage) {
+            warningMessage.hidden = true;
+        }
 
         timerDisplay.classList.remove("danger");
 
