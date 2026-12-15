@@ -7,15 +7,14 @@
     <title>Document</title>
 </head>
 <body>
-    <div>
-        <h2 id="timerName" contenteditable="true">STOP WATCH</h2>
+    <div id="title">
+        <h2 id="timerName">Stop Watch&Count Down</h2>
         <button id="stopwatchMode">Đếm Thời Gian</button>
         <button id="countdownMode">CountDown</button>
         <div id="timer">
             <span id="hours">00</span>:
             <span id="minutes">00</span>:
-            <span id="seconds">00</span>.
-            <span id="milliseconds">00</span>
+            <span id="seconds">00</span>
         </div>
         
         <div class="control">
@@ -47,16 +46,8 @@
             </div>
         </fieldset>
     </div>
-    <!-- <div class="warning-setting">
-        <input type ="checkbox" id="warningEnabled" checked>
-        <label for="warningEnabled">
-            Cảnh báo khi còn 5 phút
-        </label>
-    </div> -->
-
+    <h3>Thời gian cài sẵn</h3>
     <div class="presets">
-        <h3>Thời gian cài sẵn</h3>
-
         <button class="preset" data-minutes="3">3 phút</button>
         <button class="preset" data-minutes="5">5 phút</button>
         <button class="preset" data-minutes="10">10 phút</button>
@@ -67,12 +58,32 @@
         <button class="preset" data-minutes="75">75 phút</button>
         <button class="preset" data-minutes="90">90 phút</button>
         <button class="preset" data-minutes="120">120 phút</button>
+        <div class="custom-presets">
+            <h3>Custom Presets</h3>
+
+            <div id="customPresetList"></div>
+
+            <button id="addPreset">
+                + Thêm Profile
+            </button>
+
+            <p id="presetCount">0/5 Profile</p>
+        </div>
     </div>
 
-    <p id="warningMessage" hidden>
-        ⚠ Thời gian còn 5 phút hoặc ít hơn!
-    </p>
+    <div id="popup" class="popup-overlay" hidden>
+        <div class="popup-content">
 
+            <div id="popupIcon" class="popup-icon"></div>
+
+            <h2 id="popupTitle">Thông báo</h2>
+
+            <p id="popupMessage"></p>
+
+            <button id="closePopup">OK</button>
+
+        </div>
+    </div>
     <audio id="warningSound" src="warning.mp3"></audio>
     <audio id="endSound" src="school-bell-ringing-sound-effect.mp3"></audio>
     <script src="script.js"></script>
