@@ -11,6 +11,13 @@
     --green: #39836b;
     --red: #bd5258;
 }
+@font-face {
+    font-family: "DigitalClock";
+    src: url("./fonts/DSEG7Classic-Bold.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
 body {
     background: linear-gradient(135deg, #bac8da, #d8e0eb);
 }
@@ -144,7 +151,8 @@ body:has(#countdownSettings:not([hidden])) #countdownMode {
     padding: clamp(24px, 90px, 48px) 8px;
     margin-bottom: 20px;
     text-align: center;
-    font-family: Consolas, 'Courier New', monospace;
+    
+    font-family: "DigitalClock",monospace;
     font-size: clamp(22px, 105px, 72px);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
@@ -437,7 +445,7 @@ body:has(#countdownSettings[hidden]) .control button {
 
 /* Hiệu ứng Popup khi hết thời gian */
 .popup-overlay.alarm-active .popup-content {
-    animation: alarmColor 2s ease-in-out infinite;
+    animation: alarmColor 0.5s ease-in-out infinite;
     border: 3px solid #bd5258;
 }
 
