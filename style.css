@@ -172,7 +172,9 @@ body:has(#countdownSettings:not([hidden])) #countdownMode {
     box-sizing: border-box;    
 }
 #timer span {
+    font-family: "DigitalClock", monospace !important;
     font-size: inherit;
+    font-weight: 700;
     letter-spacing: inherit;
 }
 
