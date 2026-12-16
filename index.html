@@ -4,26 +4,26 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style.css">
-    <title>Document</title>
+    <title>Stop Watch & Count Down</title>
 </head>
 <body>
     <div id="title">
-        <h2 id="timerName">Stop Watch&Count Down</h2>
+        <h2 id="timerName">Stop Watch & Count Down</h2>
         <button id="stopwatchMode">Đếm Thời Gian</button>
-        <button id="countdownMode">CountDown</button>
+        <button id="countdownMode">Đếm Ngược</button>
         <div id="timer">
-            <span id="hours">00</span>:
-            <span id="minutes">00</span>:
-            <span id="seconds">00</span>
+            <span id="hours" contenteditable="false">00</span>:
+            <span id="minutes" contenteditable="false">00</span>:
+            <span id="seconds" contenteditable="false">00</span>
         </div>
         
         <div class="control">
             <button id="Start">Bắt Đầu</button>
             <button id="Stop">Dừng</button>
-            <button id="Reset">Đặt Lại</button>
+            <button id="Reset">Làm Mới</button>
         </div>
         <fieldset id="countdownSettings">
-            <legend>Countdown Settings</legend>
+            <legend>Cài Đặt Thời Gian</legend>
 
             <div class="keypad">
                 <button class="number" data-value="0">0</button>
@@ -31,8 +31,6 @@
                 <button class="number" data-value="2">2</button>
                 <button class="number" data-value="3">3</button>
                 <button class="number" data-value="4">4</button>
-
-                <button id="setTime">Set</button>
             </div>
 
             <div class="keypad">
@@ -41,8 +39,6 @@
                 <button class="number" data-value="7">7</button>
                 <button class="number" data-value="8">8</button>
                 <button class="number" data-value="9">9</button>
-
-                <button id="clear">Clear</button>
             </div>
         </fieldset>
     </div>

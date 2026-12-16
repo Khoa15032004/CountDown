@@ -72,10 +72,19 @@ button {
 }
 .keypad {
     display: grid;
-    grid-template-columns: repeat(5, 1fr) 1.5fr;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 12px;
     width: 100%;
     margin-top: 12px;
+}
+
+#backspace {
+    width: 100%;
+    margin-top: 12px;
+    padding: 12px;
+    background: #64748b;
+    color: white;
+    border-radius: 10px;
 }
 
 .keypad button {
@@ -141,8 +150,22 @@ body:has(#countdownSettings:not([hidden])) #countdownMode {
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.055em;
 }
-#milliseconds {
-    color: #cbd5e1;
+#timer,body:has(#countdownSettings[hidden]) #timer {
+    width: 100%;
+    min-height: 50vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: clamp(48px, 12vw, 220px);
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+    gap: 0;
+    letter-spacing: 0;
+    box-sizing: border-box;    
+}
+#timer span {
+    font-size: inherit;
+    letter-spacing: inherit;
 }
 
 #setTime {
@@ -156,6 +179,9 @@ body:has(#countdownSettings:not([hidden])) #countdownMode {
     gap: 15px;
     margin: 25px auto;
     padding: 20px;
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
     background: rgba(255, 255, 255, 0.15);
     border: 1px solid #a8b8ce;
     border-radius: 15px;
@@ -204,8 +230,10 @@ body:has(#countdownSettings:not([hidden])) #countdownMode {
 }
 
 #customPresetList {
-    display: flex;
-    flex-wrap: nowrap;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+
+    align-items: center;
     gap: 12px;
     width: 100%;
     max-width: 100%;
@@ -213,24 +241,34 @@ body:has(#countdownSettings:not([hidden])) #countdownMode {
     margin-bottom: 15px;
     padding-bottom: 8px;
     box-sizing: border-box;
+    overflow: visible;
 }
 
 .custom-presets {
+    grid-column: 1/-1;
+    width: 100%;
     min-width: 0;
-    max-width: 100%;
     box-sizing: border-box;
+    text-align: left;
+    max-width: 100%;
 }
 
 .custom-preset-item {
     display: flex;
-    align-items: stretch;
+    align-items: center;
     gap: 5px;
+    min-width: 0;
     flex-shrink: 0;
+}
+.custom-presets h3{
+    text-align: left;
+    margin-bottom: 15px;
 }
 
 .custom-preset-item .preset {
-    flex: none;
-    width: 110px;
+    flex: 1;
+    width: auto;
+    min-width: 0;
     height: 45px;
     background: #526f9c;
     color: white;
@@ -252,10 +290,11 @@ body:has(#countdownSettings:not([hidden])) #countdownMode {
 }
 
 #addPreset {
-    width: 100%;
+    width: 180px;
     background: #526f9c;
     color: white;
     padding: 12px;
+    margin-top: 20px;
 }
 
 #addPreset:disabled {
@@ -267,6 +306,8 @@ body:has(#countdownSettings:not([hidden])) #countdownMode {
     text-align: center;
     color: #64748b;
     font-size: 14px;
+    width: 180px;
+    margin-top:12px;
 }
 
 @media (max-width: 600px) {
@@ -392,4 +433,47 @@ body:has(#countdownSettings[hidden]) #timer {
 body:has(#countdownSettings[hidden]) .control button {
     height: 70px;
     font-size: 22px;
+}
+
+/* Hiệu ứng Popup khi hết thời gian */
+.popup-overlay.alarm-active .popup-content {
+    animation: alarmColor 2s ease-in-out infinite;
+    border: 3px solid #bd5258;
+}
+
+@keyframes alarmColor {
+    0%, 100% {
+        background-color: #f5d0d0;
+        box-shadow: 0 0 15px #dc262630;
+    }
+
+    50% {
+        background-color: #e99a9a;
+        box-shadow: 0 0 35px #dc262680;
+    }
+}
+
+.popup-overlay.alarm-active #popupTitle {
+    color: #991b1b;
+}
+
+.popup-overlay.alarm-active #popupMessage {
+    color: #7f1d1d;
+}
+
+.popup-overlay.alarm-active #closePopup {
+    background-color: #b91c1c;
+    color: white;
+}
+
+.popup-overlay.alarm-active #closePopup:hover {
+    background-color: #991b1b;
+}
+
+/* Hỗ trợ người dùng không thích hiệu ứng chuyển động */
+@media (prefers-reduced-motion: reduce) {
+    .popup-overlay.alarm-active .popup-content {
+        animation: none;
+        background-color: #f5d0d0;
+    }
 }

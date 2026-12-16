@@ -27,8 +27,6 @@ const stopwatchMode = document.getElementById("stopwatchMode");
 const countdownMode = document.getElementById("countdownMode");
 const countdownSettings = document.getElementById("countdownSettings");
 
-const setTimeButton = document.getElementById("setTime");
-const clearButton = document.getElementById("clear");
 
 const presetButtons = document.querySelectorAll(".preset");
 const addPresetButton = document.getElementById("addPreset");
@@ -45,15 +43,55 @@ const closePopup = document.getElementById("closePopup");
 
 const warningMessage = document.getElementById("warningMessage");
 
+const backspaceButton = document.getElementById("backspace");
+if (backspaceButton) {
+    backspaceButton.addEventListener("click", deleteNumber);
+}
+
+const timeFields = [
+    hoursDisplay,
+    minutesDisplay,
+    secondsDisplay
+];
+
+
 startButton.addEventListener("click", function () {
-    if (interval !== null) return;
+    if (interval !== null || !popup.hidden) return;
 
     if (mode === "countdown" && !isTimeSet) {
-        showPopup("Thông báo", "Vui lòng cài đặt thời gian trước!", "⚠️");
-        return;
+
+        const h = Number(inputTime.slice(0, 2));
+        const m = Number(inputTime.slice(2, 4));
+        const s = Number(inputTime.slice(4, 6));
+
+        if (m > 59 || s > 59) {
+            showPopup(
+                "Thông báo",
+                "Thời gian không hợp lệ!",
+                "⚠️"
+            );
+            return;
+        }
+
+        if (h === 0 && m === 0 && s === 0) {
+            showPopup(
+                "Thông báo",
+                "Vui lòng nhập thời gian!",
+                "⚠️"
+            );
+            return;
+        }
+
+        hours = h;
+        minutes = m;
+        seconds = s;
+
+        isTimeSet = true;
+        warningShown = false;
     }
 
     interval = setInterval(function () {
+        enableTimeEditing();
         if (mode === "stopwatch") {
             seconds++;
             if (seconds === 60) {
@@ -115,10 +153,19 @@ startButton.addEventListener("click", function () {
         }
 
         if (mode === "countdown" && remainingTime === 0) {
-            inputTime = "000000";
+
             clearInterval(interval);
             interval = null;
+            enableTimeEditing();
             isTimeSet = false;
+            inputTime = "000000";
+            warningShown = false;
+
+            // Dừng âm thanh cảnh báo 30 giây nếu còn phát
+            if (warningSound) {
+                warningSound.pause();
+                warningSound.currentTime = 0;
+            }
 
             showPopup(
                 "Hết thời gian!",
@@ -126,12 +173,16 @@ startButton.addEventListener("click", function () {
                 "⏰"
             );
 
-            if (warningMessage) {
-                warningMessage.hidden = true;
-            }
+            // Thêm hiệu ứng đổi màu Popup
+            popup.classList.add("alarm-active");
 
+            if (warningMessage) warningMessage.hidden = true;
+
+            // Phát chuông liên tục
             if (endSound) {
+                endSound.loop = true;
                 endSound.currentTime = 0;
+
                 endSound.play().catch(function (error) {
                     console.log("Lỗi phát âm thanh:", error);
                 });
@@ -143,6 +194,7 @@ startButton.addEventListener("click", function () {
 stopButton.addEventListener("click", function () {
     clearInterval(interval);
     interval = null;
+    enableTimeEditing();
 });
 
 resetButton.addEventListener("click", function () {
@@ -164,16 +216,11 @@ resetButton.addEventListener("click", function () {
     secondsDisplay.textContent = "00";
     updateTitle();
     warningShown = false;
-    warningMessage.hidden = true;
+    if (warningMessage) warningMessage.hidden = true;
     timerDisplay.classList.remove("danger");
-    
+    enableTimeEditing();
 });
 
-clearButton.addEventListener("click", function () {
-    inputTime = "000000";
-    resetButton.click();
-    
-});
 
 countdownSettings.hidden = true;
 presetsSection.hidden = true;
@@ -186,6 +233,7 @@ stopwatchMode.addEventListener("click", function () {
     countdownSettings.hidden = true;
     presetsSection.hidden = true;
     customPresetsSection.hidden = true;
+    enableTimeEditing();
 });
 
 countdownMode.addEventListener("click", function () {
@@ -194,44 +242,9 @@ countdownMode.addEventListener("click", function () {
     countdownSettings.hidden = false;
     presetsSection.hidden = false;
     customPresetsSection.hidden = false;
+    enableTimeEditing();
 });
 
-setTimeButton.addEventListener("click", function () {
-
-    if (mode !== "countdown" || interval !== null) {
-        return;
-    }
-
-    const h = Number(inputTime.slice(0, 2));
-    const m = Number(inputTime.slice(2, 4));
-    const s = Number(inputTime.slice(4, 6));
-
-    if (m > 59 || s > 59) {
-        alert("Thời gian không hợp lệ!");
-        return;
-    }
-
-    if (h === 0 && m === 0 && s === 0) {
-        alert("Vui lòng nhập thời gian lớn hơn 0!");
-        return;
-    }
-
-    hours = h;
-    minutes = m;
-    seconds = s;
-
-    isTimeSet = true;
-
-    showPopup(
-        "Thành công!",
-        "Đã cài đặt thời gian!",
-        "✅"
-    );
-    warningShown = false;
-    warningMessage.hidden = true;
-    timerDisplay.classList.remove("danger");
-    updateTitle();
-});
 
 
 document.addEventListener("keydown", function (event) {
@@ -240,7 +253,7 @@ document.addEventListener("keydown", function (event) {
 
         if (event.key === "Enter" || event.key === "Escape") {
             event.preventDefault();
-            popup.hidden = true;
+            hidePopup();
         }
 
         return;
@@ -290,35 +303,19 @@ document.addEventListener("keydown", function (event) {
     
     else if (event.key === "Enter") {
         event.preventDefault();
-        setTimeButton.click();
+        startButton.click();
     }
 
     
     else if (event.key === "Backspace") {
         event.preventDefault();
-
-        inputTime = "0" + inputTime.slice(0, -1);
-
-        isTimeSet = false;
-        warningShown = false;
-
-        hoursDisplay.textContent = inputTime.slice(0, 2);
-        minutesDisplay.textContent = inputTime.slice(2, 4);
-        secondsDisplay.textContent = inputTime.slice(4, 6);
-
-        if (warningMessage) {
-            warningMessage.hidden = true;
-        }
-
-        timerDisplay.classList.remove("danger");
-
-        updateTitle();
+        deleteNumber();
     }
 
     // Xóa toàn bộ thời gian
     else if (event.key === "Delete") {
         event.preventDefault();
-        clearButton.click();
+        resetButton.click();
     }
 });
 
@@ -331,6 +328,9 @@ numberButtons.forEach(function (button) {
         }
         isTimeSet = false;
         inputTime = inputTime.slice(1) + button.dataset.value;
+        warningShown = false;
+        if (warningMessage) warningMessage.hidden = true;
+        presetButtons.forEach(item => item.classList.remove("selected"));
 
         hoursDisplay.textContent = inputTime.slice(0, 2);
         minutesDisplay.textContent = inputTime.slice(2, 4);
@@ -373,7 +373,7 @@ presetButtons.forEach(function (button) {
 
         isTimeSet = true;
         warningShown = false;
-        warningMessage.hidden = true;
+        if (warningMessage) warningMessage.hidden = true;
         updateTitle();
     });
 });
@@ -457,7 +457,7 @@ addPresetButton.addEventListener("click", function () {
     if (customPresets.length >= MAX_PRESETS) {
         showPopup(
             "Không thể thêm!",
-            "Profile này đã tồn tại!",
+            "Chỉ được thêm tối đa 5 Profile!",
             "❌"
         );
         return;
@@ -468,12 +468,12 @@ addPresetButton.addEventListener("click", function () {
     const s = Number(inputTime.slice(4, 6));
 
     if (m > 59 || s > 59) {
-        alert("Thời gian không hợp lệ!");
+        showPopup("Thông báo", "Thời gian không hợp lệ!", "⚠️");
         return;
     }
 
     if (h === 0 && m === 0 && s === 0) {
-        alert("Vui lòng cài đặt thời gian!");
+        showPopup("Thông báo", "Vui lòng nhập thời gian!", "⚠️");
         return;
     }
 
@@ -515,6 +515,113 @@ function showPopup(title, message, icon = "ℹ️") {
     popup.hidden = false;
 }
 
-closePopup.addEventListener("click", function () {
+function hidePopup() {
+
     popup.hidden = true;
+
+    // Xóa hiệu ứng đổi màu
+    popup.classList.remove("alarm-active");
+
+    // Dừng chuông báo hết giờ
+    if (endSound) {
+        endSound.pause();
+        endSound.currentTime = 0;
+        endSound.loop = false;
+    }
+}
+
+closePopup.addEventListener("click", function () {
+    hidePopup();
 });
+
+function deleteNumber() {
+    if (mode !== "countdown" || interval !== null || !popup.hidden) return;
+
+    inputTime = "0" + inputTime.slice(0, -1);
+    presetButtons.forEach(item => item.classList.remove("selected"));
+
+    isTimeSet = false;
+    warningShown = false;
+
+    hoursDisplay.textContent = inputTime.slice(0, 2);
+    minutesDisplay.textContent = inputTime.slice(2, 4);
+    secondsDisplay.textContent = inputTime.slice(4, 6);
+
+    if (warningMessage) warningMessage.hidden = true;
+
+    timerDisplay.classList.remove("danger");
+
+    updateTitle();
+}
+
+function enableTimeEditing() {
+    timeFields.forEach(function (field) {
+        field.contentEditable =
+            mode === "countdown" && interval === null
+                ? "true"
+                : "false";
+    });
+}
+
+timeFields.forEach(function (field) {
+
+    // Tự động chọn toàn bộ số khi nhấn vào
+    field.addEventListener("focus", function () {
+
+        const range = document.createRange();
+        range.selectNodeContents(field);
+
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+    });
+
+    // Chỉ cho phép nhập tối đa 2 chữ số
+    field.addEventListener("input", function () {
+
+        field.textContent = field.textContent
+            .replace(/[^0-9]/g, "")
+            .slice(0, 2);
+
+        const selection = window.getSelection();
+        const range = document.createRange();
+
+        range.selectNodeContents(field);
+        range.collapse(false);
+
+        selection.removeAllRanges();
+        selection.addRange(range);
+
+        syncInputTime();
+    });
+
+    // Khi nhấn ra ngoài, định dạng lại thời gian
+    field.addEventListener("blur", function () {
+
+        field.textContent = field.textContent.padStart(2, "0");
+
+        syncInputTime();
+    });
+
+    field.addEventListener("keydown", function (event) {
+
+        if (event.key === "Enter") {
+            event.preventDefault();
+            field.blur();
+        }
+    });
+});
+
+function syncInputTime() {
+
+    inputTime =
+        hoursDisplay.textContent.padStart(2, "0") +
+        minutesDisplay.textContent.padStart(2, "0") +
+        secondsDisplay.textContent.padStart(2, "0");
+
+    isTimeSet = false;
+
+    updateTitle();
+}
+
+enableTimeEditing();
