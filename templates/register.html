@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Đăng ký tài khoản</title>
+</head>
+<body>
+    <h2>Đăng ký tài khoản</h2>
+
+    {% if error %}
+        <p style="color: red;">{{ error }}</p>
+    {% endif %}
+
+    <form method="POST">
+        <input type="hidden" name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <label>Tên tài khoản</label>
+        <input type="text" name="username" required>
+
+        <label>Mật khẩu</label>
+        <input type="password" name="password"
+               minlength="12" required>
+
+        <button type="submit">Đăng ký</button>
+    </form>
+
+    <a href="/">Quay về trang chủ</a>
+</body>
+</html>

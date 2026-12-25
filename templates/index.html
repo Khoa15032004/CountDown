@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <title>Đồng Hồ Đếm Giờ</title>
+
+    <meta name="logged-in"
+          content="{{ 'true' if session.get('username') else 'false' }}">
+
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+</head>
+
+<body>
+
+    <div id="title">
+
+        <!-- HEADER -->
+        <header class="main-header">
+
+            <img class="logo"
+                src="{{ url_for('static', filename='images/logoktxngang.png') }}"
+                alt="Logo">
+
+            <h2 id="timerName">Đồng Hồ Đếm Giờ</h2>
+
+            <div class="auth-buttons">
+
+                {% if session.get("username") %}
+
+                    <span class="username">
+                        {{ session["username"] }}
+                    </span>
+
+                    <form action="/logout" method="POST">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <button type="submit">Đăng xuất</button>
+
+                    </form>
+
+                {% else %}
+
+                    <button type="button" onclick="openAuth()">
+                        Đăng nhập
+                    </button>
+
+
+                {% endif %}
+
+            </div>
+
+        </header>
+
+
+        <!-- CHẾ ĐỘ ĐỒNG HỒ -->
+        <button id="stopwatchMode">Đếm Thời Gian</button>
+        <button id="countdownMode">Đếm Ngược</button>
+
+
+        <!-- HIỂN THỊ THỜI GIAN -->
+        <div id="timer">
+
+            <span id="hours" contenteditable="false">00</span>:
+            <span id="minutes" contenteditable="false">00</span>:
+            <span id="seconds" contenteditable="false">00</span>
+
+        </div>
+
+
+        <!-- NÚT ĐIỀU KHIỂN -->
+        <div class="control">
+
+            <button id="Start">Bắt Đầu</button>
+            <button id="Stop">Dừng</button>
+            <button id="Reset">Làm Mới</button>
+
+        </div>
+
+
+        <!-- CÀI ĐẶT THỜI GIAN -->
+        <fieldset id="countdownSettings">
+
+            <legend>Cài Đặt Thời Gian</legend>
+
+            <div class="keypad">
+
+                <button class="number" data-value="0">0</button>
+                <button class="number" data-value="1">1</button>
+                <button class="number" data-value="2">2</button>
+                <button class="number" data-value="3">3</button>
+                <button class="number" data-value="4">4</button>
+
+            </div>
+
+            <div class="keypad">
+
+                <button class="number" data-value="5">5</button>
+                <button class="number" data-value="6">6</button>
+                <button class="number" data-value="7">7</button>
+                <button class="number" data-value="8">8</button>
+                <button class="number" data-value="9">9</button>
+
+            </div>
+
+        </fieldset>
+
+    </div>
+
+
+    <!-- THỜI GIAN CÀI SẴN -->
+    <div class="presets">
+
+        <h3>Thời gian cài sẵn</h3>
+
+        <button class="preset" data-minutes="3">3 phút</button>
+        <button class="preset" data-minutes="5">5 phút</button>
+        <button class="preset" data-minutes="10">10 phút</button>
+        <button class="preset" data-minutes="15">15 phút</button>
+        <button class="preset" data-minutes="30">30 phút</button>
+        <button class="preset" data-minutes="45">45 phút</button>
+        <button class="preset" data-minutes="60">60 phút</button>
+        <button class="preset" data-minutes="75">75 phút</button>
+        <button class="preset" data-minutes="90">90 phút</button>
+        <button class="preset" data-minutes="120">120 phút</button>
+
+
+        <!-- PROFILE CÁ NHÂN -->
+        <div class="custom-presets">
+
+            <h3>Custom Presets</h3>
+
+            <div id="customPresetList"></div>
+
+            <button id="addPreset">
+                + Thêm Profile
+            </button>
+
+            <p id="presetCount">0/5 Profile</p>
+
+        </div>
+
+    </div>
+
+
+    <!-- POPUP THÔNG BÁO ĐỒNG HỒ -->
+    <div id="popup" class="popup-overlay" hidden>
+
+        <div class="popup-content">
+
+            <div id="popupIcon" class="popup-icon"></div>
+
+            <h2 id="popupTitle">Thông báo</h2>
+
+            <p id="popupMessage"></p>
+
+            <button id="closePopup">OK</button>
+
+        </div>
+
+    </div>
+
+
+    <!-- POPUP ĐĂNG NHẬP VÀ ĐĂNG KÝ -->
+    <div id="authPopup" class="auth-popup" hidden>
+
+        <div class="auth-box">
+
+            <button type="button"
+                    class="auth-close"
+                    onclick="closeAuth()"
+                    aria-label="Đóng">
+                ×
+            </button>
+
+            <h2 id="authTitle">Đăng nhập</h2>
+
+            <form id="authForm" action="/login" method="POST">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <label for="authUsername">Tên tài khoản</label>
+
+                <input type="text"
+                       id="authUsername"
+                       name="username"
+                       autocomplete="username"
+                       placeholder="Nhập tên tài khoản"
+                       required>
+
+                <label for="authPassword">Mật khẩu</label>
+
+                <input type="password"
+                       id="authPassword"
+                       name="password"
+                       placeholder="Nhập mật khẩu"
+                       required>
+
+                <button id="authSubmit" type="submit">
+                    Đăng nhập
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- ÂM THANH -->
+    <audio id="warningSound"
+           src="{{ url_for('static', filename='warning.mp3') }}">
+    </audio>
+
+    <audio id="endSound"
+           src="{{ url_for('static', filename='school-bell-ringing-sound-effect.mp3') }}">
+    </audio>
+
+
+    <!-- JAVASCRIPT -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+
+    <!-- THÔNG BÁO TỪ FLASK -->
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+
+        <div class="auth-notice {{ category }}">
+
+            {{ message }}
+
+            <button type="button"
+                    onclick="this.parentElement.remove()"
+                    aria-label="Đóng thông báo">
+                ×
+            </button>
+
+        </div>
+
+        {% if category == "login-error" %}
+
+            <script>
+                openAuth();
+            </script>
+
+        {% endif %}
+
+    {% endfor %}
+
+    <footer class="fixed-footer">
+        Sản phẩm của SVTT phòng CTSV-CĐS - Phạm Tạ Tiến Khoa
+    </footer>
+</body>
+
+</html>

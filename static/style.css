@@ -18,39 +18,84 @@
     font-style: normal;
     font-display: swap;
 }
-body {
-    background: linear-gradient(135deg, #bac8da, #d8e0eb);
-}
 [hidden] { display: none !important; }
 body {
-    margin: 0px;
-    min-height: 100px;
+    margin: 0;
+    min-height: 100vh;
     padding: 32px 16px;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     place-items: center;
     font-family: Arial, Helvetica, sans-serif;
     background: radial-gradient(ellipse at top, #679fff, var(--bg) 65%);
     color: var(--text);
 }
-body > div:first-of-type, .stopwatch {
+#title {
     width: 100%;
     max-width: 2000px;
-    padding: clamp(16px, 60px, 32px);
+    padding: clamp(16px, 3vw, 32px);
     border: 1px solid var(--border);
     border-radius: 22px;
     background: var(--panel);
     box-shadow: 0 15px 40px #33415530;
 }
-/* 2. Tiêu đề có thể chỉnh sửa */
-#timerName {
-    margin: 0 0 22px;
-    padding: 10px;
-    text-align: center;
-    font-size: clamp(22px, 60px, 34px);
-    letter-spacing: 2px;
-    border: 1px solid transparent;
-    border-radius: 10px;
+/*title */
+.main-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 22px;
 }
+#timerName {
+    grid-column: 2;
+    margin: 0;
+    padding: 10px 0;
+    text-align: center;
+    font-size: clamp(22px, 2.4vw, 34px);
+    letter-spacing: 2px;
+}
+.main-header .logo {
+    grid-column: 1;
+    justify-self: start;
+    width: 350px;
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+}
+
+@media (max-width: 1050px) {
+    .main-header .logo {
+        width: 200px;
+        justify-self: center;
+    }
+}
+
+.auth-buttons {
+    grid-column: 3;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    min-width: 0;
+}
+.auth-buttons form { margin: 0; flex-shrink: 0; }
+.auth-buttons button {
+    width: auto;
+    margin: 0;
+    padding: 10px 20px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+.username {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+    color: #334155;
+}
+
 /* 3. Nút bấm */
 button {
     font: inherit;
@@ -85,15 +130,6 @@ button {
     margin-top: 12px;
 }
 
-#backspace {
-    width: 100%;
-    margin-top: 12px;
-    padding: 12px;
-    background: #64748b;
-    color: white;
-    border-radius: 10px;
-}
-
 .keypad button {
     width: 100%;
     min-width: 0;
@@ -103,7 +139,7 @@ button {
 }
 button:hover { filter: brightness(1.2); }
 button:active { transform: scale(.97); }
-button:focus-visible, input:focus-visible, #timerName:focus-visible {
+button:focus-visible, input:focus-visible, #timer span:focus-visible {
     outline: 3px solid #93c5fd;
     outline-offset: 3px;
 }
@@ -119,7 +155,7 @@ button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
     color: white;
 }
 
-#Reset, #clear {
+#Reset {
     background: #64748b;
     color: white;
 }
@@ -140,49 +176,36 @@ button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
 
 body:has(#countdownSettings[hidden]) #stopwatchMode,
 body:has(#countdownSettings:not([hidden])) #countdownMode {
-    color:white;
+    background: var(--blue);
+    color: white;
 }
 /* 4. Màn hình đồng hồ */
 #timer {
-    background: #334155;
-    color: #f8fafc;
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: clamp(24px, 90px, 48px) 8px;
-    margin-bottom: 20px;
-    text-align: center;
-    
-    font-family: "DigitalClock",monospace;
-    font-size: clamp(22px, 105px, 72px);
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.055em;
-}
-#timer,body:has(#countdownSettings[hidden]) #timer {
     width: 100%;
     min-height: 50vh;
     display: flex;
     justify-content: center;
     align-items: center;
+    background: #334155;
+    color: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: clamp(24px, 4vw, 48px) 8px;
+    margin-bottom: 20px;
+    text-align: center;
+    font-family: "DigitalClock", monospace;
     font-size: clamp(48px, 12vw, 220px);
-    font-weight: bold;
+    font-weight: 700;
     font-variant-numeric: tabular-nums;
-    gap: 0;
     letter-spacing: 0;
-    box-sizing: border-box;    
 }
 #timer span {
-    font-family: "DigitalClock", monospace !important;
+    font-family: inherit;
     font-size: inherit;
-    font-weight: 700;
-    letter-spacing: inherit;
+    font-weight: inherit;
 }
 
-#setTime {
-    background: var(--blue);
-    color: white;
-}
-
+/* 5. Thời gian cài sẵn và profile */
 .presets {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -190,8 +213,6 @@ body:has(#countdownSettings:not([hidden])) #countdownMode {
     margin: 25px auto;
     padding: 20px;
     width: 100%;
-    max-width: none;
-    box-sizing: border-box;
     background: rgba(255, 255, 255, 0.15);
     border: 1px solid #a8b8ce;
     border-radius: 15px;
@@ -218,11 +239,11 @@ body:has(#countdownSettings:not([hidden])) #countdownMode {
     font-size: 17px;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background .2s, color .2s, transform .2s, box-shadow .2s;
 }
 
 .presets .preset:hover {
-    background: #526f9c;
+    background: var(--blue);
     color: white;
     border-color: #526f9c;
     transform: translateY(-3px);
@@ -234,33 +255,27 @@ body:has(#countdownSettings:not([hidden])) #countdownMode {
 }
 
 .presets .preset.selected {
-    background: #39836b;
+    background: var(--green);
     color: white;
     border-color: #39836b;
 }
 
 #customPresetList {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-
+    grid-template-columns: repeat(5, minmax(150px, 1fr));
     align-items: center;
     gap: 12px;
     width: 100%;
-    max-width: 100%;
     overflow-x: auto;
     margin-bottom: 15px;
     padding-bottom: 8px;
-    box-sizing: border-box;
-    overflow: visible;
 }
 
 .custom-presets {
     grid-column: 1/-1;
     width: 100%;
     min-width: 0;
-    box-sizing: border-box;
     text-align: left;
-    max-width: 100%;
 }
 
 .custom-preset-item {
@@ -275,24 +290,26 @@ body:has(#countdownSettings:not([hidden])) #countdownMode {
     margin-bottom: 15px;
 }
 
-.custom-preset-item .preset {
+.presets .custom-preset-item .preset {
     flex: 1;
     width: auto;
     min-width: 0;
     height: 45px;
-    background: #526f9c;
+    background: var(--blue);
     color: white;
     margin: 0;
     padding: 0;
     font-size: 16px;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .delete-preset {
     flex-shrink: 0;
     width: 30px;
     height: 45px;
-    background: #bd5258;
+    background: var(--red);
     color: white;
     padding: 0;
     margin: 0;
@@ -301,36 +318,21 @@ body:has(#countdownSettings:not([hidden])) #countdownMode {
 
 #addPreset {
     width: 180px;
-    background: #526f9c;
+    background: var(--blue);
     color: white;
     padding: 12px;
     margin-top: 20px;
 }
 
-#addPreset:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
 #presetCount {
     text-align: center;
-    color: #64748b;
+    color: var(--muted);
     font-size: 14px;
     width: 180px;
     margin-top:12px;
 }
 
-@media (max-width: 600px) {
-    #customPresetList {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-.preset:hover {
-    color: black;
-
-}
-
+/* 6. Popup đồng hồ */
 .popup-overlay {
     position: fixed;
     inset: 0;
@@ -342,10 +344,6 @@ body:has(#countdownSettings:not([hidden])) #countdownMode {
     z-index: 9999;
 }
 
-.popup-overlay[hidden] {
-    display: none;
-}
-
 .popup-content {
     width: 90%;
     max-width: 380px;
@@ -354,7 +352,6 @@ body:has(#countdownSettings:not([hidden])) #countdownMode {
     color: #1e293b;
     border-radius: 20px;
     text-align: center;
-    box-sizing: border-box;
     box-shadow: 0 15px 40px #00000030;
     animation: popupShow 0.25s ease;
 }
@@ -378,7 +375,7 @@ body:has(#countdownSettings:not([hidden])) #countdownMode {
 #closePopup {
     width: 100%;
     padding: 12px;
-    background: #526f9c;
+    background: var(--blue);
     color: white;
     border: none;
     border-radius: 10px;
@@ -418,25 +415,9 @@ body:has(#countdownSettings:not([hidden])) #countdownMode {
     }
 }
 
-#countdownSettings[hidden],
-.presets[hidden],
-.custom-presets[hidden] {
-    display: none !important;
-}
-
 /* Mở rộng giao diện khi ở chế độ Stopwatch */
-body:has(#countdownSettings[hidden]) > div:first-of-type {
+body:has(#countdownSettings[hidden]) #title {
     min-height: 90vh;
-    box-sizing: border-box;
-}
-
-/* Tăng kích thước màn hình đồng hồ */
-body:has(#countdownSettings[hidden]) #timer {
-    min-height: 50vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-size: clamp(48px, 12vw, 220px);
 }
 
 /* Tăng kích thước các nút điều khiển */
@@ -445,7 +426,7 @@ body:has(#countdownSettings[hidden]) .control button {
     font-size: 22px;
 }
 
-/* Hiệu ứng Popup khi hết thời gian */
+/* 7. Hiệu ứng Popup khi hết thời gian */
 .popup-overlay.alarm-active .popup-content {
     animation: alarmColor 0.5s ease-in-out infinite;
     border: 3px solid #bd5258;
@@ -486,4 +467,138 @@ body:has(#countdownSettings[hidden]) .control button {
         animation: none;
         background-color: #f5d0d0;
     }
+}
+
+/* 8. Popup tài khoản */
+.auth-popup {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+.auth-box {
+    position: relative;
+    width: min(400px, 90vw);
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 30px;
+    background: #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px #0003;
+}
+
+.auth-close {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    background: transparent;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+#authForm {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#authForm input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #94a3b8;
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+#authSubmit {
+    background: var(--blue);
+    color: white;
+    padding: 12px;
+    margin-top: 10px;
+}
+
+.auth-notice {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: calc(100vw - 40px);
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 15px 20px;
+    border-radius: 10px;
+    color: white;
+    z-index: 10000;
+}
+
+.auth-notice.success {
+    background: #27865b;
+}
+
+.auth-notice.login-error,
+.auth-notice.register-error {
+    background: var(--red);
+}
+
+.auth-notice button {
+    flex-shrink: 0;
+    padding: 0 8px;
+    min-height: 30px;
+    background: transparent;
+    color: white;
+    font-size: 20px;
+}
+
+#authTitle {
+    margin: 0 30px 20px 0;
+}
+
+/* 9. Hiển thị trên màn hình nhỏ */
+@media (max-width: 1050px) {
+    .main-header {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+    }
+    #timerName,
+    .auth-buttons {
+        grid-column: 1;
+    }
+}
+
+@media (max-width: 600px) {
+    body { padding: 12px 8px; }
+    #title { padding: 12px; }
+    #timer {
+        min-height: 35vh;
+        font-size: clamp(30px, 12vw, 76px);
+    }
+    .auth-buttons button { padding: 10px 12px; }
+    .control { gap: 8px; }
+    .control button { font-size: 15px; }
+    body:has(#countdownSettings[hidden]) .control button {
+        font-size: 16px;
+    }
+    .keypad { gap: 6px; }
+    #countdownSettings { min-width: 0; padding: 8px; }
+    #countdownSettings legend { font-size: 18px; }
+    .presets { padding: 12px; gap: 8px; }
+    .presets .preset { font-size: 15px; }
+    .auth-box { padding: 22px; }
+}
+.fixed-footer {
+    position: fixed;
+    bottom: 12px;
+    right: 15px;
+    background: #334155;
+    color: #f1f5f9;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 10px 16px;
+    border-radius: 8px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+    z-index: 1000;
 }
